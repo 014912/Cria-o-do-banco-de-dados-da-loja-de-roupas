@@ -1,0 +1,80 @@
+%load_ext sql
+%sql sqlite:///:memory:
+
+sql_script = """
+-- Script SQL para criar as tabelas do projeto de loja de roupas (Sintaxe SQLite)
+
+-- Tabela Produtos
+CREATE TABLE Produtos (
+    id_produto INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    tamanho TEXT,
+    cor TEXT,
+    preco REAL NOT NULL,
+    estoque INTEGER NOT NULL
+);
+
+-- Tabela Clientes
+CREATE TABLE Clientes (
+    id_cliente INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    email TEXT UNIQUE,
+    telefone TEXT
+);
+
+-- Tabela Pedidos
+CREATE TABLE Pedidos (
+    id_pedido INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_cliente INTEGER,
+    id_produto INTEGER,
+    quantidade INTEGER NOT NULL,
+    data_pedido TEXT, -- SQLite armazena datas como TEXT, REAL ou INTEGER
+    FOREIGN KEY (id_cliente) REFERENCES Clientes(id_cliente),
+    FOREIGN KEY (id_produto) REFERENCES Produtos(id_produto)
+);
+"""
+
+%sql execute sql_script
+
+# Exemplo de como você versionaria este código com Git:
+# 1. Inicialize um repositório Git na pasta do seu projeto:
+#    git init
+# 2. Adicione este arquivo SQL ao stage:
+#    git add nome_do_seu_arquivo.sql
+# 3. Crie o primeiro commit com uma mensagem explicativa:
+#    git commit -m "Criação das tabelas iniciais do esquema do banco de dados"
+
+# À medida que você evoluir o projeto (adicionar mais tabelas, colunas, dados, etc.),
+# repita os passos 2 e 3 com mensagens de commit que descrevam as mudanças.
+# Por exemplo:
+# git add outro_arquivo.sql
+# git commit -m "Adiciona tabela de categorias de produtos"
+
+
+
+
+insert_script = """
+-- Inserir dados de exemplo na tabela Produtos
+INSERT INTO Produtos (nome, tamanho, cor, preco, estoque) VALUES
+('Camiseta', 'M', 'Azul', 29.90, 50),
+('Calça Jeans', '42', 'Preta', 99.50, 30),
+('Vestido', 'P', 'Vermelho', 75.00, 20);
+
+-- Inserir dados de exemplo na tabela Clientes
+INSERT INTO Clientes (nome, email, telefone) VALUES
+('João Silva', 'joao.silva@email.com', '9999-1111'),
+('Maria Souza', 'maria.souza@email.com', '8888-2222');
+
+-- Inserir dados de exemplo na tabela Pedidos
+-- Vamos assumir que o id_cliente 1 é João Silva e id_cliente 2 é Maria Souza
+-- E que o id_produto 1 é Camiseta, 2 é Calça Jeans e 3 é Vestido
+INSERT INTO Pedidos (id_cliente, id_produto, quantidade, data_pedido) VALUES
+(1, 1, 2, '2023-10-26'),
+(1, 2, 1, '2023-10-26'),
+(2, 3, 1, '2023-10-27');
+"""
+
+%sql execute insert_script
+
+
+
